@@ -4,6 +4,8 @@
   (:require [clojure.tools.build.api :as b]
             [clojure.string :as str]))
 
+(def git-sha-length 40)
+
 (defn safe-git
   "Runs git-process and returns trimmed output or nil if git fails."
   [args]
@@ -15,8 +17,9 @@
 
 (defn tag []
   ;; Try to get the most recent tag; fall back if none exist.
-  (or (safe-git ["describe" "--tags" "--abbrev=0"])
-      "v0.1.0"))
+  (let [result(safe-git ["describe" "--tags" "--abbrev=0" "--always"])]
+    (if (and  result (= git-sha-length (count result)))
+      "v0.1.0")))
 
 (defn commit-count []
   ;; Count commits on HEAD; fall back to 0 if repo is empty or shallow.
